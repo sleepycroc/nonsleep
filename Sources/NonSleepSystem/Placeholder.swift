@@ -1,3 +1,0 @@
-import NonSleepCore
-
-enum NonSleepSystemPlaceholder {}
