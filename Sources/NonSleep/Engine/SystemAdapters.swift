@@ -6,7 +6,14 @@ import UserNotifications
 extension PowerAssertionController: PowerAssertionApplying {}
 extension RunningAppsMonitor: AppMonitoring {}
 extension ProcessExitWatcher: ProcessExitWatching {}
-extension ConfigStore: ConfigStoring {}
+extension ConfigStore: ConfigStoring {
+    public func preserveUnreadableFile() throws {
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        let stamp = Int(Date().timeIntervalSince1970)
+        let backup = url.deletingLastPathComponent().appendingPathComponent("config.unreadable-\(stamp).json")
+        try FileManager.default.copyItem(at: url, to: backup)
+    }
+}
 
 extension PowerStatusMonitor: PowerMonitoring {
     public func snapshot() -> PowerSnapshot { Self.current() }

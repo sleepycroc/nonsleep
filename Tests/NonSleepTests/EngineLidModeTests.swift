@@ -5,11 +5,11 @@ import Testing
 @MainActor
 final class RecordingLidSteps: LidModeSteps {
     var calls: [String] = []
-    var failingCall: String?
+    var failingCalls: Set<String> = []
 
     private func record(_ call: String) throws {
         calls.append(call)
-        if call == failingCall { throw FakeFailure() }
+        if failingCalls.contains(call) { throw FakeFailure() }
     }
 
     func recordJournal() throws { try record("journal.record") }
@@ -44,20 +44,42 @@ final class RecordingLidSteps: LidModeSteps {
 
     @Test func failedEnableRollsBackAndRethrows() {
         let steps = RecordingLidSteps()
-        steps.failingCall = "sleepDisabled true"
+        steps.failingCalls = ["sleepDisabled true"]
 
         #expect(throws: FakeFailure.self) {
             try LidModeController(steps: steps, ownPID: 123).enable()
         }
         #expect(steps.calls == [
             "journal.record", "agent.install", "watchdog.start 123", "sleepDisabled true",
-            "watchdog.stop", "agent.remove", "journal.clear",
+            "sleepDisabled false", "watchdog.stop", "agent.remove", "journal.clear",
+        ])
+    }
+
+    @Test func failedEnableBeforeTouchingSleepDoesNotResetIt() {
+        let steps = RecordingLidSteps()
+        steps.failingCalls = ["agent.install"]
+
+        #expect(throws: FakeFailure.self) {
+            try LidModeController(steps: steps, ownPID: 123).enable()
+        }
+        #expect(steps.calls == ["journal.record", "agent.install", "watchdog.stop", "agent.remove", "journal.clear"])
+    }
+
+    @Test func failedEnableKeepsTheSafetyNetWhenSleepCannotBeRestored() {
+        let steps = RecordingLidSteps()
+        steps.failingCalls = ["sleepDisabled true", "sleepDisabled false"]
+
+        #expect(throws: FakeFailure.self) {
+            try LidModeController(steps: steps, ownPID: 123).enable()
+        }
+        #expect(steps.calls == [
+            "journal.record", "agent.install", "watchdog.start 123", "sleepDisabled true", "sleepDisabled false",
         ])
     }
 
     @Test func failedDisableStopsBeforeRemovingTheSafetyNet() {
         let steps = RecordingLidSteps()
-        steps.failingCall = "sleepDisabled false"
+        steps.failingCalls = ["sleepDisabled false"]
 
         #expect(throws: FakeFailure.self) {
             try LidModeController(steps: steps, ownPID: 123).disable()

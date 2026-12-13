@@ -164,6 +164,8 @@ final class MemoryConfigStore: ConfigStoring {
         stored = config
         saveCount += 1
     }
+
+    func preserveUnreadableFile() throws {}
 }
 
 @MainActor

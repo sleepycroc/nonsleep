@@ -277,5 +277,9 @@ import Testing
         let rule = Self.appRule("com.saved", [.display])
         engine.addRule(rule)
         #expect(try ConfigStore(url: url).load().rules == [rule])
+        let backups = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            .filter { $0.hasPrefix("config.unreadable-") }
+        #expect(backups.count == 1)
+        #expect(try Data(contentsOf: directory.appendingPathComponent(backups[0])) == garbage)
     }
 }

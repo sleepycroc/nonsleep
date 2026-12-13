@@ -160,7 +160,14 @@ public final class AppEngine: ObservableObject {
     // MARK: Pipeline
 
     private func userChanged() {
-        persistenceSuspended = false
+        if persistenceSuspended {
+            do {
+                try deps.configStore.preserveUnreadableFile()
+                persistenceSuspended = false
+            } catch {
+                lastError = .configSaveFailed("could not back up the unreadable config: \(error)")
+            }
+        }
         syncProcessWatches()
         recompute()
     }

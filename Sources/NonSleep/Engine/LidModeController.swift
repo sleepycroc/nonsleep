@@ -29,14 +29,19 @@ public struct LidModeController: LidControlling {
 
     public func enable() throws {
         try steps.recordJournal()
+        var attemptedSleepChange = false
         do {
             try steps.installRestoreAgent()
             try steps.startWatchdog(watching: ownPID)
+            attemptedSleepChange = true
             try steps.setSleepDisabled(true)
         } catch {
-            // Sleep was never disabled, so take the safety net back down. If a removal fails here, the
-            // journal marker makes the next launch's restoreIfNeeded() finish the cleanup; the original
-            // error is the one the caller needs to report.
+            // pmset can fail after applying the change, so put sleep back first and keep the safety net
+            // whenever that cannot be confirmed. If a removal fails afterwards, the journal marker makes the
+            // next launch's restoreIfNeeded() finish the cleanup; the original error is the one to report.
+            if attemptedSleepChange, (try? steps.setSleepDisabled(false)) == nil {
+                throw error
+            }
             steps.stopWatchdog()
             try? steps.removeRestoreAgent()
             try? steps.clearJournal()

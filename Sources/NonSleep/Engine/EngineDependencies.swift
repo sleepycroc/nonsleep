@@ -67,6 +67,7 @@ public protocol CompletionNotifying {
 public protocol ConfigStoring {
     func load() throws -> NonSleepConfig
     func save(_ config: NonSleepConfig) throws
+    func preserveUnreadableFile() throws
 }
 
 public struct EngineDependencies {
