@@ -85,15 +85,15 @@ import Testing
     }
 
     @Test func rulesTab() throws {
-        try render(SettingsRootView(tab: .rules, sources: Self.sources), engine: sampleEngine(), named: "settings-rules", size: CGSize(width: 560, height: 480))
+        try render(SettingsRootView(tab: .rules, sources: Self.sources), engine: sampleEngine(), named: "settings-rules", size: SettingsRootView.windowSize)
     }
 
     @Test func emptyRulesTab() throws {
-        try render(SettingsRootView(tab: .rules, sources: Self.sources), engine: harness.startedEngine(), named: "settings-rules-empty", size: CGSize(width: 560, height: 480))
+        try render(SettingsRootView(tab: .rules, sources: Self.sources), engine: harness.startedEngine(), named: "settings-rules-empty", size: SettingsRootView.windowSize)
     }
 
     @Test func safetyTab() throws {
-        try render(SettingsRootView(tab: .safety, sources: Self.sources), engine: sampleEngine(helperInstalled: false), named: "settings-safety", size: CGSize(width: 560, height: 480))
+        try render(SettingsRootView(tab: .safety, sources: Self.sources), engine: sampleEngine(helperInstalled: false), named: "settings-safety", size: SettingsRootView.windowSize)
     }
 
     @Test func appEditor() throws {

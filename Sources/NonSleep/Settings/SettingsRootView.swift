@@ -7,6 +7,8 @@ enum SettingsTab: Hashable {
 
 /// The settings window. Reads the engine from the environment: `.environmentObject(engine)`.
 struct SettingsRootView: View {
+    static let windowSize = CGSize(width: 560, height: 580)
+
     @EnvironmentObject var engine: AppEngine
     @State private var tab: SettingsTab
     private let sources: RuleEditorSources
@@ -25,6 +27,6 @@ struct SettingsRootView: View {
                 .tabItem { Label("안전·일반", systemImage: "shield.lefthalf.filled") }
                 .tag(SettingsTab.safety)
         }
-        .frame(width: 560, height: 580)
+        .frame(width: Self.windowSize.width, height: Self.windowSize.height)
     }
 }
