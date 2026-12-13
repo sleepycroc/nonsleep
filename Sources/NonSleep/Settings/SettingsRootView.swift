@@ -1,10 +1,30 @@
 import SwiftUI
 
-/// Empty stand-in so the Settings scene exists; issue #10 replaces this file.
-/// The scene hands the engine over as an environment object.
+enum SettingsTab: Hashable {
+    case rules
+    case safety
+}
+
+/// The settings window. Reads the engine from the environment: `.environmentObject(engine)`.
 struct SettingsRootView: View {
+    @EnvironmentObject var engine: AppEngine
+    @State private var tab: SettingsTab
+    private let sources: RuleEditorSources
+
+    init(tab: SettingsTab = .rules, sources: RuleEditorSources = .live) {
+        _tab = State(initialValue: tab)
+        self.sources = sources
+    }
+
     var body: some View {
-        Color.clear
-            .frame(width: 420, height: 260)
+        TabView(selection: $tab) {
+            RulesSettingsView(sources: sources)
+                .tabItem { Label("규칙", systemImage: "list.bullet.rectangle") }
+                .tag(SettingsTab.rules)
+            SafetySettingsView()
+                .tabItem { Label("안전·일반", systemImage: "shield.lefthalf.filled") }
+                .tag(SettingsTab.safety)
+        }
+        .frame(width: 560, height: 480)
     }
 }
