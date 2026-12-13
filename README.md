@@ -22,6 +22,8 @@ open build/NonSleep.app
 
 The bundle is ad-hoc signed, not signed with a Developer ID. A copy you build on your own Mac normally opens without a warning. If you copy it to another Mac and Gatekeeper blocks it, try to open it once, then allow it under System Settings > Privacy & Security > Open Anyway. (On macOS 14 and earlier, Control-click > Open in Finder also works.)
 
+NonSleep asks for notification permission so it can tell you when a watched process finishes. If you don't see those notifications, allow NonSleep under System Settings > Notifications.
+
 ## Build and test
 
 ```sh
@@ -39,7 +41,7 @@ This writes an ad-hoc signed `build/NonSleep.app`.
 
 ## Using NonSleep
 
-NonSleep lives in the menu bar. You can show its controls either as a popover panel or as a classic dropdown menu, and switch between the two from the menu.
+NonSleep lives in the menu bar. You can show its controls either as a popover panel or as a classic dropdown menu, and switch between the two from the menu. Rules and safety options are edited in the Settings window, opened from the menu.
 
 ### What it can keep awake
 
@@ -60,6 +62,8 @@ Turn NonSleep on by hand with these options:
 - a custom length from 1 to 1440 minutes;
 - until a clock time (if that time has already passed today, it means tomorrow);
 - no end time, until you turn it off.
+
+The custom length and the clock time are typed in the popover panel; the classic menu offers the presets and "until you turn it off".
 
 ### Rules
 
