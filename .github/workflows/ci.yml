@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build-and-test:
     name: Build and test
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,7 +27,15 @@ jobs:
         run: swift --version
       - name: Build
         run: swift build
-      - name: Test
-        run: swift test
       - name: Bundle app
+        timeout-minutes: 10
         run: scripts/build-app.sh
+      - name: Test core
+        timeout-minutes: 10
+        run: swift test --disable-xctest --filter NonSleepCoreTests
+      - name: Test system adapters
+        timeout-minutes: 10
+        run: script -q /dev/null swift test --disable-xctest --filter NonSleepSystemTests --no-parallel --verbose </dev/null
+      - name: Test app
+        timeout-minutes: 10
+        run: swift test --disable-xctest --filter NonSleepTests
