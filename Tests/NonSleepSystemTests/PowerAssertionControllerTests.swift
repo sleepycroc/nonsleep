@@ -93,8 +93,10 @@ struct PowerAssertionControllerTests {
         do {
             let (controller, controllerName) = Self.makeController()
             name = controllerName
-            try controller.apply([.display, .system, .disk])
-            #expect(try Self.pmsetAssertions().contains(name))
+            try withExtendedLifetime(controller) {
+                try controller.apply([.display, .system, .disk])
+                #expect(try Self.pmsetAssertions().contains(name))
+            }
         }
         #expect(!(try Self.pmsetAssertions().contains(name)))
     }
