@@ -280,6 +280,7 @@ import Testing
         let backups = try FileManager.default.contentsOfDirectory(atPath: directory.path)
             .filter { $0.hasPrefix("config.unreadable-") }
         #expect(backups.count == 1)
-        #expect(try Data(contentsOf: directory.appendingPathComponent(backups[0])) == garbage)
+        let backup = try #require(backups.first)
+        #expect(try Data(contentsOf: directory.appendingPathComponent(backup)) == garbage)
     }
 }
