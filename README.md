@@ -20,7 +20,7 @@ scripts/build-app.sh
 open build/NonSleep.app
 ```
 
-The bundle is ad-hoc signed, not signed with a Developer ID. A copy you build on your own Mac normally opens without a warning. If you copy it to another Mac and Gatekeeper blocks it, open it once from Finder with Control-click > Open, or allow it under System Settings > Privacy & Security.
+The bundle is ad-hoc signed, not signed with a Developer ID. A copy you build on your own Mac normally opens without a warning. If you copy it to another Mac and Gatekeeper blocks it, try to open it once, then allow it under System Settings > Privacy & Security > Open Anyway. (On macOS 14 and earlier, Control-click > Open in Finder also works.)
 
 ## Build and test
 
@@ -68,7 +68,7 @@ A rule pairs one condition with a set of targets. It's active while its conditio
 | Condition | Active while |
 |---|---|
 | App running | a chosen app (matched by bundle ID) is running. |
-| Process running | a specific running process is alive. NonSleep tracks that exact process, so the rule ends when it exits, even if a new process later reuses its PID. |
+| Process running | a specific running process is alive. NonSleep tracks that exact process, even if a new process later reuses its PID. When it exits, NonSleep deletes the rule and sends one notification. |
 | Weekly schedule | the current time falls inside the weekly hours you set. |
 
 Together with manual sessions, that's four ways to turn it on. You can disable a rule without deleting it.
@@ -86,7 +86,7 @@ Lid-closed mode is the one target that can do harm, since a Mac in a bag with th
 - the Mac is on battery at or below the battery floor (20% by default, adjustable), or
 - the thermal state reaches serious or critical.
 
-The other targets keep working, so don't count on this rule alone.
+Only lid mode is released. Display, System, and Disk stay on even on low battery, so a Mac kept awake that way still drains its battery.
 
 Lid mode works by running `pmset -a disablesleep 1`. That setting stays in place until something turns it back off, so NonSleep resets it with `pmset -a disablesleep 0` through three safeguards:
 
@@ -113,6 +113,8 @@ It also writes the login agent plist described above.
 sudo rm /etc/sudoers.d/nonsleep
 rm ~/Library/LaunchAgents/com.sleepycroc.nonsleep.lid-restore.plist
 ```
+
+Settings and lid-restore state live in `~/Library/Application Support/NonSleep/`. Delete that folder to reset NonSleep completely.
 
 If lid sleep ever stays off (for example, `pmset -g` shows `SleepDisabled 1` while NonSleep isn't running), reset it by hand:
 
