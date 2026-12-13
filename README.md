@@ -72,7 +72,7 @@ A rule pairs one condition with a set of targets. It's active while its conditio
 | Condition | Active while |
 |---|---|
 | App running | a chosen app (matched by bundle ID) is running. |
-| Process running | a specific running process is alive. NonSleep tracks that exact process, even if a new process later reuses its PID. When it exits, NonSleep deletes the rule and sends one notification. |
+| Process running | a specific running process is alive. NonSleep tracks that exact process, even if a new process later reuses its PID. When it exits, NonSleep deletes the rule and sends one notification. If it ended while NonSleep wasn't running, the rule is removed at the next launch without a notification. |
 | Weekly schedule | the current time falls inside the weekly hours you set. |
 
 Together with manual sessions, that's four ways to turn it on. You can disable a rule without deleting it.
