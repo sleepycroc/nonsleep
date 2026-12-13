@@ -23,7 +23,7 @@ import Testing
         #expect(result.status == 0, "\(result.stdout)\(result.stderr)")
     }
 
-    @Test(arguments: ["", "alice bob", "root,alice", "alice\nALL ALL=(ALL) ALL", "%admin", "al'ice", "ålice", "a:b"])
+    @Test(arguments: ["", "ALL", "alice bob", "root,alice", "alice\nALL ALL=(ALL) ALL", "%admin", "al'ice", "ålice", "a:b"])
     func rejectsUsernamesOutsideTheAllowedCharacters(user: String) {
         #expect(throws: SudoersRuleError.invalidUsername(user)) {
             try SudoersRule.text(user: user)

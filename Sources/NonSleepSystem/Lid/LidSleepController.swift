@@ -27,7 +27,7 @@ public struct LidSleepController: Sendable {
     }
 
     public func isHelperInstalled() -> Bool {
-        let arguments = ["-n", "-l"] + SudoersRule.command(disabled: true)
+        let arguments = ["-n", "-k", "-l"] + SudoersRule.command(disabled: true)
         return (try? runner.run(Self.sudoPath, arguments).succeeded) ?? false
     }
 
@@ -76,19 +76,25 @@ public struct LidSleepController: Sendable {
             throw LidSleepError.invalidSudoersRule(check.stdout + check.stderr)
         }
 
-        try runChecked(Self.osascriptPath, ["-e", Self.installScript(stagedPath: staged.path)])
+        try runChecked(Self.osascriptPath, ["-e", Self.installScript(rule: rule)])
 
         guard isHelperInstalled() else { throw LidSleepError.helperNotInstalled }
     }
 
-    // The rule is installed under a dotted name first: sudo's includedir skips names containing
-    // a dot, so a half-written or invalid file is never live. It is re-checked as root before the rename.
-    static func installScript(stagedPath: String) -> String {
+    // Root writes the rule text itself instead of copying the user-writable staged file, so nothing
+    // can swap the content between the user-side check and the install. The file starts under a dotted
+    // name: sudo's includedir skips names containing a dot, so a half-written or invalid file is never
+    // live. It is re-checked as root before the rename.
+    static func installScript(rule: String) -> String {
         let target = SudoersRule.installPath
         let pending = (target as NSString).deletingLastPathComponent + "/.nonsleep.pending"
+        let lines = rule.split(separator: "\n", omittingEmptySubsequences: false).dropLast()
         let shell = [
             "/bin/mkdir -p /etc/sudoers.d",
-            "/usr/bin/install -m 0440 -o root -g wheel \(stagedPath.shellQuoted) \(pending.shellQuoted)",
+            "umask 0337",
+            "/usr/bin/printf '%s\\n' \(lines.map { String($0).shellQuoted }.joined(separator: " ")) > \(pending.shellQuoted)",
+            "/usr/sbin/chown root:wheel \(pending.shellQuoted)",
+            "/bin/chmod 0440 \(pending.shellQuoted)",
             "\(visudoPath) -cf \(pending.shellQuoted)",
             "/bin/mv -f \(pending.shellQuoted) \(target.shellQuoted)",
         ].joined(separator: " && ") + " || { /bin/rm -f \(pending.shellQuoted); exit 1; }"

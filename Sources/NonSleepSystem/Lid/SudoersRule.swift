@@ -22,7 +22,7 @@ public enum SudoersRule {
 
     static func validate(user: String) throws {
         let allowed = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
-        guard !user.isEmpty, user.allSatisfy({ allowed.contains($0) }) else {
+        guard !user.isEmpty, user != "ALL", user.allSatisfy({ allowed.contains($0) }) else {
             throw SudoersRuleError.invalidUsername(user)
         }
     }

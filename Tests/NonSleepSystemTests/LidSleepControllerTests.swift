@@ -59,7 +59,7 @@ import Testing
         #expect(!LidSleepController(runner: missing, user: "alice").isHelperInstalled())
         #expect(installed.calls == [.init(
             executable: "/usr/bin/sudo",
-            arguments: ["-n", "-l", "/usr/bin/pmset", "-a", "disablesleep", "1"]
+            arguments: ["-n", "-k", "-l", "/usr/bin/pmset", "-a", "disablesleep", "1"]
         )])
     }
 
@@ -83,7 +83,9 @@ import Testing
         #expect(calls[1].arguments[0] == "-e")
         #expect(script.hasPrefix("do shell script \""))
         #expect(script.hasSuffix("\" with administrator privileges"))
-        #expect(script.contains("-m 0440 -o root -g wheel '\(calls[0].arguments[1])'"))
+        #expect(!script.contains(calls[0].arguments[1]))
+        #expect(script.contains("'alice ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1'"))
+        #expect(script.contains("/bin/chmod 0440 '/etc/sudoers.d/.nonsleep.pending'"))
         #expect(script.contains("/bin/mv -f '/etc/sudoers.d/.nonsleep.pending' '/etc/sudoers.d/nonsleep'"))
         #expect(try FileManager.default.contentsOfDirectory(atPath: staging.path).isEmpty)
     }
@@ -110,7 +112,22 @@ import Testing
     }
 
     @Test func installScriptEscapesForAppleScript() {
-        let script = LidSleepController.installScript(stagedPath: "/tmp/a\"b\\c")
-        #expect(script.contains("'/tmp/a\\\"b\\\\c'"))
+        let script = LidSleepController.installScript(rule: "a\"b\\c\n")
+        #expect(script.contains("'a\\\"b\\\\c'"))
+        #expect(script.contains("'%s\\\\n'"))
+    }
+
+    @Test func installScriptWritesTheExactRuleAsRoot() throws {
+        let rule = try SudoersRule.text(user: "alice")
+        let script = LidSleepController.installScript(rule: rule)
+        let shell = script
+            .dropFirst("do shell script \"".count)
+            .dropLast("\" with administrator privileges".count)
+            .replacingOccurrences(of: "\\\"", with: "\"")
+            .replacingOccurrences(of: "\\\\", with: "\\")
+        let printf = try #require(shell.components(separatedBy: " && ").first { $0.hasPrefix("/usr/bin/printf") })
+        let command = printf.components(separatedBy: " > ")[0]
+        let output = try ProcessCommandRunner().run("/bin/sh", ["-c", command]).stdout
+        #expect(output == rule)
     }
 }
