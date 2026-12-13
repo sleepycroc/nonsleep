@@ -80,6 +80,12 @@ public final class AppEngine: ObservableObject {
         }
     }
 
+    /// Re-evaluates against the current time. The scheduled wake cannot see a system sleep or a clock
+    /// change, so the app calls this when either one ends.
+    public func refresh() {
+        recompute()
+    }
+
     // MARK: Manual session
 
     public func manualOn(targets: Set<KeepAwakeTarget>? = nil, timer: ManualTimer? = nil) throws {
