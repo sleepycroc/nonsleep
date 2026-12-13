@@ -16,7 +16,7 @@ struct SafetySettingsView: View {
             } header: {
                 Text("배터리")
             } footer: {
-                Text("배터리로 작동 중이고 잔량이 이 값 아래로 내려가면 켜두기를 멈춥니다.")
+                Text("배터리로 작동 중이고 잔량이 이 값 이하가 되면 덮개 닫힘 모드를 끕니다. 화면·시스템·디스크 켜두기는 계속됩니다.")
                     .foregroundStyle(.secondary)
             }
 
