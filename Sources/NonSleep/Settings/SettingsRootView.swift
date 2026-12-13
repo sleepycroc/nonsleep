@@ -25,6 +25,6 @@ struct SettingsRootView: View {
                 .tabItem { Label("안전·일반", systemImage: "shield.lefthalf.filled") }
                 .tag(SettingsTab.safety)
         }
-        .frame(width: 560, height: 480)
+        .frame(width: 560, height: 580)
     }
 }
