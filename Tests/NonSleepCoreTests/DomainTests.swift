@@ -63,7 +63,28 @@ import Testing
         #expect(config.batteryFloorPercent == 20)
     }
 
-    @Test func thermalLevelsAreOrdered() {
-        #expect(ThermalLevel.allCases.sorted() == [.nominal, .fair, .serious, .critical])
+    @Test func thermalLevelsCompareBySeverity() {
+        #expect(ThermalLevel.nominal < .fair)
+        #expect(ThermalLevel.fair < .serious)
+        #expect(ThermalLevel.serious < .critical)
+        #expect(!(ThermalLevel.critical < .serious))
+        #expect(ThermalLevel.critical >= .serious)
+    }
+
+    @Test func powerAndSessionValuesRoundTrip() throws {
+        let snapshots = [
+            PowerSnapshot(isOnBattery: true, batteryPercent: 42, thermal: .serious),
+            PowerSnapshot(isOnBattery: false, batteryPercent: nil, thermal: .critical),
+        ]
+        for snapshot in snapshots {
+            #expect(try roundTrip(snapshot) == snapshot)
+        }
+        for level in ThermalLevel.allCases {
+            #expect(try roundTrip(level) == level)
+        }
+        let untilOff = ManualSession(targets: [.display], endsAt: nil)
+        #expect(try roundTrip(untilOff) == untilOff)
+        let pause = AutoPause(pausedRuleIDs: [UUID(), UUID()])
+        #expect(try roundTrip(pause) == pause)
     }
 }
